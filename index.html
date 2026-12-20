@@ -1,1 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Albarkat Journal Store | Premium Journals</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  :root {
+    --orange: #ff6b00;
+    --red: #d32f2f;
+    --dark: #1a1a1a;
+    --light: #fff5ee;
+  }
+  body { background: var(--light); color: var(--dark); }
 
+  /* ---------- HEADER ---------- */
+  header {
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white; padding: 15px 30px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  header h1 { font-size: 24px; letter-spacing: 1px; }
+  header h1 span { color: #ffe082; }
+  .cart-btn {
+    background: white; color: var(--red); border: none;
+    padding: 10px 18px; border-radius: 30px; font-weight: bold;
+    cursor: pointer; font-size: 15px; transition: 0.3s;
+  }
+  .cart-btn:hover { background: #ffe082; transform: scale(1.05); }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    background: linear-gradient(135deg, var(--orange), var(--red));
+    color: white; text-align: center; padding: 70px 20px;
+  }
+  .hero h2 { font-size: 42px; margin-bottom: 15px; }
+  .hero p { font-size: 18px; margin-bottom: 25px; opacity: 0.95; }
+  .hero button {
+    background: white; color: var(--red); border: none;
+    padding: 14px 35px; border-radius: 30px; font-size: 16px;
+    font-weight: bold; cursor: pointer; transition: 0.3s;
+  }
+  .hero button:hover { background: #ffe082; transform: translateY(-3px); }
+
+  /* ---------- SEARCH & FILTER ---------- */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;
+    padding: 30px 20px 10px;
+  }
+  .controls input, .controls select {
+    padding: 12px 18px; border: 2px solid var(--orange);
+    border-radius: 30px; font-size: 15px; outline: none;
+    min-width: 220px;
+  }
+  .controls input:focus, .controls select:focus { border-color: var(--red); }
+
+  /* ---------- PRODUCTS ---------- */
+  .section-title {
+    text-align: center; font-size: 30px; margin: 30px 0 10px;
+    color: var(--red);
+  }
+  .products {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px; padding: 20px 40px 50px;
+  }
+  .product {
+    background: white; border-radius: 15px; overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    transition: 0.3s; display: flex; flex-direction: column;
+  }
+  .product:hover { transform: translateY(-8px); box-shadow: 0 12px 25px rgba(211,47,47,0.3); }
+  .product .img-box {
+    background: linear-gradient(135deg, #ffccbc, #ffab91);
+    height: 180px; display: flex; align-items: center; justify-content: center;
+    font-size: 60px;
+  }
+  .product .info { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+  .product h3 { color: var(--dark); margin-bottom: 8px; font-size: 18px; }
+  .product .category { font-size: 13px; color: var(--orange); font-weight: bold; margin-bottom: 8px; }
+  .product .desc { font-size: 14px; color: #666; margin-bottom: 12px; flex: 1; }
+  .product .price { font-size: 20px; font-weight: bold; color: var(--red); margin-bottom: 12px; }
+  .product .btn-group { display: flex; gap: 8px; }
+  .product button {
+    flex: 1; padding: 10px; border: none; border-radius: 8px;
+    cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 14px;
+  }
+  .btn-cart { background: var(--orange); color: white; }
+  .btn-cart:hover { background: var(--red); }
+  .btn-view { background: #fff3e0; color: var(--red); border: 1px solid var(--orange) !important; }
+  .btn-view:hover { background: var(--orange); color: white; }
+
+  /* ---------- CART SIDEBAR ---------- */
+  .cart-sidebar {
+    position: fixed; top: 0; right: -420px; width: 400px; max-width: 100%;
+    height: 100%; background: white; z-index: 2000;
+    box-shadow: -5px 0 25px rgba(0,0,0,0.3);
+    transition: right 0.4s ease; display: flex; flex-direction: column;
+  }
+  .cart-sidebar.open { right: 0; }
+  .cart-header {
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white; padding: 20px; display: flex;
+    justify-content: space-between; align-items: center;
+  }
+  .cart-header h3 { font-size: 20px; }
+  .cart-header button {
+    background: none; border: none; color: white;
+    font-size: 26px; cursor: pointer;
+  }
+  .cart-items { flex: 1; overflow-y: auto; padding: 15px; }
+  .cart-item {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #eee; padding: 12px 0; gap: 10px;
+  }
+  .cart-item .ci-info { flex: 1; }
+  .cart-item .ci-info h4 { font-size: 15px; color: var(--dark); }
+  .cart-item .ci-info p { font-size: 13px; color: var(--red); font-weight: bold; }
+  .qty-box { display: flex; align-items: center; gap: 6px; }
+  .qty-box button {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--orange); background: white;
+    color: var(--red); cursor: pointer; font-weight: bold;
+  }
+  .qty-box span { min-width: 20px; text-align: center; font-weight: bold; }
+  .remove-btn {
+    background: none; border: none; color: #bbb; font-size: 20px; cursor: pointer;
+  }
+  .remove-btn:hover { color: var(--red); }
+  .cart-footer {
+    padding: 20px; border-top: 2px solid var(--orange);
+    background: #fff8f2;
+  }
+  .cart-footer .total {
+    display: flex; justify-content: space-between;
+    font-size: 20px; font-weight: bold; color: var(--red); margin-bottom: 15px;
+  }
+  .checkout-btn {
+    width: 100%; padding: 14px; background: linear-gradient(135deg, var(--orange), var(--red));
+    color: white; border: none; border-radius: 10px; font-size: 17px;
+    font-weight: bold; cursor: pointer; transition: 0.3s;
+  }
+  .checkout-btn:hover { opacity: 0.9; }
+
+  /* ---------- MODAL ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    z-index: 1500; display: none;
+  }
+  .overlay.show { display: block; }
+  .modal {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: white; border-radius: 15px; z-index: 2500;
+    width: 500px; max-width: 92%; max-height: 90%; overflow-y: auto;
+    display: none; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  .modal.show { display: block; }
+  .modal-header {
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white; padding: 18px 20px; display: flex;
+    justify-content: space-between; align-items: center;
+    border-radius: 15px 15px 0 0;
+  }
+  .modal-header h3 { font-size: 20px; }
+  .modal-header button {
+    background: none; border: none; color: white; font-size: 24px; cursor: pointer;
+  }
+  .modal-body { padding: 25px; }
+  .modal-body .big-icon {
+    font-size: 80px; text-align: center; padding: 20px;
+    background: linear-gradient(135deg, #ffccbc, #ffab91);
+    border-radius: 12px; margin-bottom: 15px;
+  }
+  .modal-body h2 { color: var(--red); margin-bottom: 10px; }
+  .modal-body .m-cat { color: var(--orange); font-weight: bold; margin-bottom: 10px; }
+  .modal-body .m-price { font-size: 24px; color: var(--red); font-weight: bold; margin: 15px 0; }
+  .modal-body p { color: #555; line-height: 1.6; margin-bottom: 15px; }
+  .modal-body .order-btn {
+    width: 100%; padding: 14px; background: var(--orange);
+    color: white; border: none; border-radius: 10px;
+    font-size: 16px; font-weight: bold; cursor: pointer;
+  }
+  .modal-body .order-btn:hover { background: var(--red); }
+
+  /* ---------- CHECKOUT FORM ---------- */
+  .form-group { margin-bottom: 15px; }
+  .form-group label { display: block; font-weight: bold; margin-bottom: 6px; color: var(--dark); font-size: 14px; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 12px; border: 2px solid #ffccbc;
+    border-radius: 8px; font-size: 15px; outline: none;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: var(--orange);
+  }
+  .submit-order {
+    width: 100%; padding: 15px; background: linear-gradient(135deg, var(--orange), var(--red));
+    color: white; border: none; border-radius: 10px;
+    font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 10px;
+  }
+  .submit-order:hover { opacity: 0.9; }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    background: var(--dark); color: #ccc; padding: 40px 20px 20px;
+    text-align: center;
+  }
+  footer h3 { color: var(--orange); font-size: 22px; margin-bottom: 15px; }
+  footer p { margin-bottom: 10px; font-size: 14px; }
+  footer .socials { margin: 15px 0; }
+  footer .socials a {
+    color: var(--orange); text-decoration: none; margin: 0 10px;
+    font-weight: bold; transition: 0.3s;
+  }
+  footer .socials a:hover { color: white; }
+  footer .copyright {
+    border-top: 1px solid #444; margin-top: 20px; padding-top: 15px;
+    font-size: 13px; color: #888;
+  }
+
+  /* ---------- TOAST ---------- */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: var(--red); color: white; padding: 12px 25px;
+    border-radius: 30px; font-weight: bold; z-index: 3000;
+    opacity: 0; transition: 0.4s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; bottom: 50px; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 600px) {
+    header h1 { font-size: 18px; }
+    .hero h2 { font-size: 28px; }
+    .products { padding: 15px; }
+    .cart-sidebar { width: 100%; right: -100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>Albarkat <span>Journal Store</span></h1>
+  <button class="cart-btn" onclick="toggleCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h2>Premium Journals for Your Daily Inspiration</h2>
+  <p>Discover beautifully crafted journals for gratitude, business, Islamic remembrance & more.</p>
+  <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+</section>
+
+<!-- SEARCH & FILTER -->
+<div class="controls" id="shop">
+  <input type="text" id="searchInput" placeholder="🔍 Search journals..." oninput="renderProducts()">
+  <select id="categoryFilter" onchange="renderProducts()">
+    <option value="all">All Categories</option>
+    <option value="Gratitude">Gratitude</option>
+    <option value="Islamic">Islamic</option>
+    <option value="Business">Business</option>
+    <option value="Daily">Daily Planner</option>
+    <option value="Gift">Gift Sets</option>
+  </select>
+</div>
+
+<!-- PRODUCTS -->
+<h2 class="section-title">Our Collection</h2>
+<div class="products" id="productGrid"></div>
+
+<!-- CART SIDEBAR -->
+<aside class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button onclick="toggleCart()">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="total"><span>Total:</span><span id="cartTotal">Rs. 0</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout</button>
+  </div>
+</aside>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="modal" id="productModal">
+  <div class="modal-header">
+    <h3>Product Details</h3>
+    <button onclick="closeAll()">&times;</button>
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-header">
+    <h3>Checkout</h3>
+    <button onclick="closeAll()">&times;</button>
+  </div>
+  <div class="modal-body">
+    <form id="checkoutForm" onsubmit="submitOrder(event)">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="custName" required placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Phone Number *</label>
+        <input type="tel" id="custPhone" required placeholder="03XX-XXXXXXX">
+      </div>
+      <div class="form-group">
+        <label>Complete Address *</label>
+        <textarea id="custAddress" rows="2" required placeholder="House, Street, City"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Payment Method *</label>
+        <select id="custPayment" required>
+          <option value="Cash on Delivery">Cash on Delivery</option>
+          <option value="JazzCash">JazzCash</option>
+          <option value="EasyPaisa">EasyPaisa</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Order Notes (Optional)</label>
+        <textarea id="custNotes" rows="2" placeholder="Any special instructions"></textarea>
+      </div>
+      <div class="total" style="display:flex; justify-content:space-between; font-weight:bold; color:var(--red); font-size:18px; margin:15px 0;">
+        <span>Order Total:</span><span id="checkoutTotal">Rs. 0</span>
+      </div>
+      <button type="submit" class="submit-order">Place Order</button>
+    </form>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <h3>Albarkat Journal Store</h3>
+  <p>Premium journals to inspire your daily life.</p>
+  <div class="socials">
+    <a href="https://wa.me/923000000000" target="_blank">WhatsApp</a>
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+  </div>
+  <p>📞 0300-0000000 | ✉️ info@albarkatjournal.com</p>
+  <div class="copyright">© 2026 Albarkat Journal Store. All rights reserved.</div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Added to cart!</div>
+
+<script>
+/* ---------- PRODUCTS DATA ---------- */
+const products = [
+  { id: 1, name: "Daily Gratitude Journal", category: "Gratitude", price: 1500, icon: "📔", desc: "A beautifully designed journal to help you practice gratitude every day and build a positive mindset." },
+  { id: 2, name: "Islamic Dua & Zikr Journal", category: "Islamic", price: 1800, icon: "🕌", desc: "Track your daily duas, zikr, and prayers with this elegantly crafted Islamic journal." },
+  { id: 3, name: "Business Planner 2026", category: "Business", price: 2200, icon: "📊", desc: "Plan your business goals, track expenses, and stay organized throughout the year 2026." },
+  { id: 4, name: "Daily Planner 2026", category: "Daily", price: 1700, icon: "🗓️", desc: "A complete daily planner with to-do lists, schedules, and monthly overviews." },
+  { id: 5, name: "Gratitude & Reflection Set", category: "Gift", price: 2500, icon: "🎁", desc: "A perfect gift set containing a gratitude journal and a reflection notebook." },
+  { id: 6, name: "Kids Islamic Journal", category: "Islamic", price: 1200, icon: "🧒", desc: "Fun and educational Islamic journal designed for children to learn and track prayers." },
+  { id: 7, name: "Fitness & Health Tracker", category: "Daily", price: 1600, icon: "💪", desc: "Track workouts, meals, water intake, and health goals in one place." },
+  { id: 8, name: "Premium Leather Gift Journal", category: "Gift", price: 3000, icon: "📕", desc: "Luxury leather-bound journal perfect for gifting on special occasions." }
+];
+
+let cart = JSON.parse(localStorage.getItem('albarkatCart')) || [];
+
+/* ---------- RENDER PRODUCTS ---------- */
+function renderProducts() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('categoryFilter').value;
+  const grid = document.getElementById('productGrid');
+  const filtered = products.filter(p => {
+    const matchSearch = p.name.toLowerCase().includes(search) || p.desc.toLowerCase().includes(search);
+    const matchCat = cat === 'all' || p.category === cat;
+    return matchSearch && matchCat;
+  });
+
+  grid.innerHTML = filtered.length ? filtered.map(p => `
+    <div class="product">
+      <div class="img-box">${p.icon}</div>
+      <div class="info">
+        <div class="category">${p.category}</div>
+        <h3>${p.name}</h3>
+        <p class="desc">${p.desc.substring(0, 70)}...</p>
+        <div class="price">Rs. ${p.price.toLocaleString()}</div>
+        <div class="btn-group">
+          <button class="btn-cart" onclick="addToCart(${p.id})">Add to Cart</button>
+          <button class="btn-view" onclick="viewProduct(${p.id})">View</button>
+        </div>
+      </div>
+    </div>
+  `).join('') : '<p style="text-align:center; grid-column:1/-1; color:#999; font-size:18px;">No products found.</p>';
+}
+
+/* ---------- CART FUNCTIONS ---------- */
+function saveCart() { localStorage.setItem('albarkatCart', JSON.stringify(cart)); }
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const item = cart.find(c => c.id === id);
+  if (item) item.qty++;
+  else cart.push({ id: product.id, name: product.name, price: product.price, icon: product.icon, qty: 1 });
+  saveCart();
+  updateCartUI();
+  showToast(`${product.name} added to cart!`);
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  saveCart();
+  updateCartUI();
+}
+
+function removeItem(id) {
+  cart = cart.filter(c => c.id !== id);
+  saveCart();
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const count = cart.reduce((sum, c) => sum + c.qty, 0);
+  document.getElementById('cartCount').innerText = count;
+  const itemsEl = document.getElementById('cartItems');
+  itemsEl.innerHTML = cart.length ? cart.map(c => `
+    <div class="cart-item">
+      <div style="font-size:28px;">${c.icon}</div>
+      <div class="ci-info">
+        <h4>${c.name}</h4>
+        <p>Rs. ${c.price.toLocaleString()} x ${c.qty} = Rs. ${(c.price * c.qty).toLocaleString()}</p>
+      </div>
+      <div class="qty-box">
+        <button onclick="changeQty(${c.id}, -1)">-</button>
+        <span>${c.qty}</span>
+        <button onclick="changeQty(${c.id}, 1)">+</button>
+      </div>
+      <button class="remove-btn" onclick="removeItem(${c.id})">&times;</button>
+    </div>
+  `).join('') : '<p style="text-align:center; color:#999; margin-top:40px;">Your cart is empty.</p>';
+
+  const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+  document.getElementById('cartTotal').innerText = `Rs. ${total.toLocaleString()}`;
+  document.getElementById('checkoutTotal').innerText = `Rs. ${total.toLocaleString()}`;
+}
+
+/* ---------- UI TOGGLES ---------- */
+function toggleCart() {
+  document.getElementById('cartSidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+function closeAll() {
+  document.getElementById('cartSidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('productModal').classList.remove('show');
+  document.getElementById('checkoutModal').classList.remove('show');
+}
+
+/* ---------- PRODUCT DETAILS ---------- */
+function viewProduct(id) {
+  const p = products.find(x => x.id === id);
+  document.getElementById('modalBody').innerHTML = `
+    <div class="big-icon">${p.icon}</div>
+    <h2>${p.name}</h2>
+    <div class="m-cat">${p.category}</div>
+    <p>${p.desc}</p>
+    <div class="m-price">Rs. ${p.price.toLocaleString()}</div>
+    <button class="order-btn" onclick="addToCart(${p.id}); closeAll();">Add to Cart</button>
+  `;
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('productModal').classList.add('show');
+}
+
+/* ---------- CHECKOUT ---------- */
+function openCheckout() {
+  if (cart.length === 0) { showToast('Your cart is empty!'); return; }
+  closeAll();
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('checkoutModal').classList.add('show');
+}
+
+function submitOrder(e) {
+  e.preventDefault();
+  const name = document.getElementById('custName').value;
+  const phone = document.getElementById('custPhone').value;
+  const address = document.getElementById('custAddress').value;
+  const payment = document.getElementById('custPayment').value;
+  const notes = document.getElementById('custNotes').value;
+
+  let orderText = `*NEW ORDER - Albarkat Journal Store*%0A%0A`;
+  orderText += `👤 *Name:* ${name}%0A`;
+  orderText += `📞 *Phone:* ${phone}%0A`;
+  orderText += `📍 *Address:* ${address}%0A`;
+  orderText += `💳 *Payment:* ${payment}%0A`;
+  orderText += `📝 *Notes:* ${notes || 'None'}%0A%0A`;
+  orderText += `*Order Items:*%0A`;
+  let total = 0;
+  cart.forEach(c => {
+    total += c.price * c.qty;
+    orderText += `• ${c.name} x ${c.qty} = Rs. ${(c.price * c.qty).toLocaleString()}%0A`;
+  });
+  orderText += `%0A*Total: Rs. ${total.toLocaleString()}*`;
+
+  const whatsappURL = `https://wa.me/923000000000?text=${orderText}`;
+  window.open(whatsappURL, '_blank');
+
+  cart = [];
+  saveCart();
+  updateCartUI();
+  closeAll();
+  showToast('Order placed! Redirecting to WhatsApp...');
+}
+
+/* ---------- TOAST ---------- */
+let toastTimeout;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ---------- INIT ---------- */
+renderProducts();
+updateCartUI();
+</script>
+</body>
+</html>
