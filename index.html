@@ -353,6 +353,8 @@
 <script>
 /* ---------- PRODUCTS DATA ---------- */
 const products = [
+  const products = [
+  // --- JOURNALS ---
   { id: 1, name: "Daily Gratitude Journal", category: "Gratitude", price: 1500, icon: "📔", desc: "A beautifully designed journal to help you practice gratitude every day and build a positive mindset." },
   { id: 2, name: "Islamic Dua & Zikr Journal", category: "Islamic", price: 1800, icon: "🕌", desc: "Track your daily duas, zikr, and prayers with this elegantly crafted Islamic journal." },
   { id: 3, name: "Business Planner 2026", category: "Business", price: 2200, icon: "📊", desc: "Plan your business goals, track expenses, and stay organized throughout the year 2026." },
@@ -360,7 +362,22 @@ const products = [
   { id: 5, name: "Gratitude & Reflection Set", category: "Gift", price: 2500, icon: "🎁", desc: "A perfect gift set containing a gratitude journal and a reflection notebook." },
   { id: 6, name: "Kids Islamic Journal", category: "Islamic", price: 1200, icon: "🧒", desc: "Fun and educational Islamic journal designed for children to learn and track prayers." },
   { id: 7, name: "Fitness & Health Tracker", category: "Daily", price: 1600, icon: "💪", desc: "Track workouts, meals, water intake, and health goals in one place." },
-  { id: 8, name: "Premium Leather Gift Journal", category: "Gift", price: 3000, icon: "📕", desc: "Luxury leather-bound journal perfect for gifting on special occasions." }
+  { id: 8, name: "Premium Leather Gift Journal", category: "Gift", price: 3000, icon: "📕", desc: "Luxury leather-bound journal perfect for gifting on special occasions." },
+
+  // --- GROCERY & DAILY ITEMS ---
+  { id: 9, name: "Sugar (Chini) 1kg", category: "Grocery", price: 180, icon: "🍬", desc: "Pure white sugar 1kg pack, perfect for tea and cooking." },
+  { id: 10, name: "Naymat Ghee 1kg", category: "Grocery", price: 650, icon: "🧈", desc: "Naymat Banaspati Ghee 1kg tin, rich in taste and aroma." },
+  { id: 11, name: "Atta (Flour) 10kg", category: "Grocery", price: 1450, icon: "🌾", desc: "Premium quality wheat flour 10kg bag for soft rotis." },
+  { id: 12, name: "Lifebuoy Shampoo 185ml", category: "Home Care", price: 320, icon: "🧴", desc: "Lifebuoy shampoo for healthy, clean and strong hair." },
+  { id: 13, name: "Sunsilk Shampoo 180ml", category: "Home Care", price: 350, icon: "🧴", desc: "Sunsilk nourishing shampoo for smooth and shiny hair." },
+  { id: 14, name: "Surf Excel 1kg", category: "Home Care", price: 480, icon: "🧼", desc: "Surf Excel washing powder for bright and clean clothes." },
+  { id: 15, name: "Rice (Chawal) 5kg", category: "Grocery", price: 1200, icon: "🍚", desc: "High quality basmati rice 5kg bag." },
+  { id: 16, name: "Cooking Oil 1L", category: "Grocery", price: 550, icon: "🛢️", desc: "Pure cooking oil 1 litre bottle for daily use." },
+  { id: 17, name: "Tea (Patti) 250g", category: "Grocery", price: 400, icon: "🍵", desc: "Strong and aromatic tea leaves 250g pack." },
+  { id: 18, name: "Dettol Soap 3 Pack", category: "Home Care", price: 280, icon: "🧼", desc: "Dettol antibacterial soap pack of 3." },
+  { id: 19, name: "Colgate Toothpaste 100g", category: "Home Care", price: 250, icon: "🪥", desc: "Colgate toothpaste for strong teeth and fresh breath." },
+  { id: 20, name: "Milk Pack (Olper's) 1L", category: "Grocery", price: 230, icon: "🥛", desc: "Fresh UHT milk 1 litre pack." }
+];
 ];
 
 let cart = JSON.parse(localStorage.getItem('albarkatCart')) || [];
